@@ -1,0 +1,76 @@
+import pandas as pd
+import numpy as np
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
+
+FILE_PATH = "packaging_sales.csv"
+TARGET_COL = "sales_per_unit"
+DROP_COLS = ["batch_id", TARGET_COL]
+NUMERIC_FEATURES = ["packaging_score", "units_sold", "return_rate_%", "consumer_rating"]
+RANDOM_STATE = 42
+
+
+def load_data(filepath: str) -> pd.DataFrame:
+    return pd.read_csv(filepath)
+
+
+def explore(df: pd.DataFrame) -> None:
+    print("--- shape ---")
+    print(df.shape)
+    print("\n--- dtypes ---")
+    print(df.dtypes)
+    print("\n--- describe ---")
+    print(df.describe())
+    print("\n--- nulls ---")
+    print(df.isnull().mean().sort_values(ascending=False))
+    print("\n--- target skew ---")
+    print(df[TARGET_COL].skew())
+    print("\n--- correlations ---")
+    print(df.corr(numeric_only=True)[TARGET_COL].sort_values())
+
+
+def clean(df: pd.DataFrame) -> pd.DataFrame:
+    # fix here
+    pass
+
+
+def encode(df: pd.DataFrame) -> pd.DataFrame:
+    # fix here
+    pass
+
+
+def train(df: pd.DataFrame) -> RandomForestRegressor:
+    X = df.drop(columns=DROP_COLS)
+    y = df[TARGET_COL]
+
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.2, random_state=RANDOM_STATE
+    )
+
+    scaler = StandardScaler()
+    X_train[NUMERIC_FEATURES] = scaler.fit_transform(X_train[NUMERIC_FEATURES])
+    X_test[NUMERIC_FEATURES] = scaler.transform(X_test[NUMERIC_FEATURES])
+
+    model = RandomForestRegressor(n_estimators=100, random_state=RANDOM_STATE)
+    model.fit(X_train, y_train)
+
+    preds = model.predict(X_test)
+    print("RMSE:", round(np.sqrt(mean_squared_error(y_test, preds)), 2))
+    print("MAE: ", round(mean_absolute_error(y_test, preds), 2))
+    print("R2:  ", round(r2_score(y_test, preds), 3))
+
+    importances = pd.Series(model.feature_importances_, index=X.columns)
+    print("\n--- feature importances ---")
+    print(importances.sort_values(ascending=False))
+
+    return model
+
+
+if __name__ == "__main__":
+    df = load_data(FILE_PATH)
+    explore(df)
+    df = clean(df)
+    df = encode(df)
+    model = train(df)
