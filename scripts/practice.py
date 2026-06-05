@@ -1,10 +1,16 @@
 import pandas as pd
 import numpy as np
+from mlflow.metrics import rmse
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 from sklearn.model_selection import cross_val_score
+
+import mlflow
+import mlflow.sklearn
+import json
+import os
 
 FILE_PATH = "data/packaging_sales.csv"
 TARGET_COL = "sales_per_unit"
@@ -99,6 +105,40 @@ def train(df: pd.DataFrame) -> RandomForestRegressor:
 
 def predict(df: pd.DataFrame, model: RandomForestRegressor) -> pd.DataFrame:
     return model.predict(df)
+
+def log_model(model, X_test, y_test):
+    mlflow.set_experiment('practice')
+
+    with mlflow.start_run() as run:
+        preds = model.predict(X_test)
+        rmse = float(np.sqrt(mean_squared_error(y_test, preds)))
+        mae = float(mean_absolute_error(y_test, preds))
+        r2 = float(r2_score(y_test, preds))
+
+        mlflow.log_metric("rmse", rmse)
+        mlflow.log_metric("mae", mae)
+        mlflow.log_metric("r2", r2)
+
+        # Log a small artifact: predictions vs actuals (first N rows)
+        preds_df = pd.DataFrame({"y_true": y_test.reset_index(drop=True),
+                                 "y_pred": np.round(preds, 4)})
+        preds_path = "predictions.csv"
+        preds_df.to_csv(preds_path, index=False)
+        mlflow.log_artifact(preds_path)
+        os.remove(preds_path)
+
+        # Log the trained model (sklearn flavor)
+        mlflow.sklearn.log_model(model, "model")
+
+        run_id = run.info.run_id
+        print(f"MLflow run saved. run_id={run_id}. To load: mlflow.sklearn.load_model('runs:/{run_id}/model')")
+        return run_id
+
+def register_model_mlflow(model, model_name, X_test, y_test):
+    run_id = log_model(model, X_test, y_test)
+    mlflow.register_model(f"runs:/{run_id}/model", model_name)
+    print(f"Model registered in MLflow Model Registry under name: {model_name}")
+    return run_id
 
 if __name__ == "__main__":
     df = load_data(FILE_PATH)
