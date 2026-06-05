@@ -4,6 +4,7 @@ from sklearn.ensemble import RandomForestRegressor
 from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
+from sklearn.model_selection import cross_val_score
 
 FILE_PATH = "data/packaging_sales.csv"
 TARGET_COL = "sales_per_unit"
@@ -79,9 +80,15 @@ def train(df: pd.DataFrame) -> RandomForestRegressor:
     model.fit(X_train, y_train)
 
     preds = model.predict(X_test)
+
+    print("\n--- test set performance ---")
     print("RMSE:", round(np.sqrt(mean_squared_error(y_test, preds)), 2))
     print("MAE: ", round(mean_absolute_error(y_test, preds), 2))
     print("R2:  ", round(r2_score(y_test, preds), 3))
+
+    scores = cross_val_score(model, X, y, cv=5, scoring='r2')
+    print("CV R2 scores:", scores.round(3))
+    print("Mean R2:", scores.mean().round(3))
 
     importances = pd.Series(model.feature_importances_, index=X.columns)
     print("\n--- feature importances ---")
