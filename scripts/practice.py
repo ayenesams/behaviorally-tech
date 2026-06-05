@@ -5,7 +5,7 @@ from sklearn.model_selection import train_test_split
 from sklearn.preprocessing import StandardScaler
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 
-FILE_PATH = "packaging_sales.csv"
+FILE_PATH = "data/packaging_sales.csv"
 TARGET_COL = "sales_per_unit"
 DROP_COLS = ["batch_id", TARGET_COL]
 NUMERIC_FEATURES = ["packaging_score", "units_sold", "return_rate_%", "consumer_rating"]
@@ -71,6 +71,6 @@ def train(df: pd.DataFrame) -> RandomForestRegressor:
 if __name__ == "__main__":
     df = load_data(FILE_PATH)
     explore(df)
-    df = clean(df)
-    df = encode(df)
-    model = train(df)
+    # df = clean(df)
+    # df = encode(df)
+    # model = train(df)
