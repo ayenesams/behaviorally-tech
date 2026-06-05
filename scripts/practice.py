@@ -25,11 +25,19 @@ def explore(df: pd.DataFrame) -> None:
     print("\n--- describe ---")
     print(df.describe())
     print("\n--- nulls ---")
+    print(df.isnull().sum().sort_values(ascending=False))
+    print("\n--- nulls % ---")
     print(df.isnull().mean().sort_values(ascending=False))
+    print("\n--- duplicates ---")
+    print(df.duplicated().sum())
     print("\n--- target skew ---")
     print(df[TARGET_COL].skew())
     print("\n--- correlations ---")
     print(df.corr(numeric_only=True)[TARGET_COL].sort_values())
+    print("\n--- features ---")
+    corr = df['packaging_score'].corr(df['sales_per_unit'])
+    slope = corr * (df['sales_per_unit'].std() / df['packaging_score'].std())
+    print(slope)
 
 
 def clean(df: pd.DataFrame) -> pd.DataFrame:
