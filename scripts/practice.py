@@ -58,8 +58,9 @@ def clean(df: pd.DataFrame) -> pd.DataFrame:
 
 
 def encode(df: pd.DataFrame) -> pd.DataFrame:
-    # fix here
-    pass
+    for col in CATEGORICAL_FEATURES:
+        df[col] = df[col].astype("category").cat.codes
+    return df
 
 
 def train(df: pd.DataFrame) -> RandomForestRegressor:
