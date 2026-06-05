@@ -9,6 +9,7 @@ FILE_PATH = "data/packaging_sales.csv"
 TARGET_COL = "sales_per_unit"
 DROP_COLS = ["batch_id", TARGET_COL]
 NUMERIC_FEATURES = ["packaging_score", "units_sold", "return_rate_%", "consumer_rating"]
+CATEGORICAL_FEATURES = ["category", "region", "shelf_position"]
 RANDOM_STATE = 42
 
 
