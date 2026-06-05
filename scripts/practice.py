@@ -100,6 +100,6 @@ def train(df: pd.DataFrame) -> RandomForestRegressor:
 if __name__ == "__main__":
     df = load_data(FILE_PATH)
     explore(df)
-    # df = clean(df)
-    # df = encode(df)
-    # model = train(df)
+    df = clean(df)
+    df = encode(df)
+    model = train(df)
