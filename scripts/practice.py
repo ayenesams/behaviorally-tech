@@ -41,8 +41,20 @@ def explore(df: pd.DataFrame) -> None:
 
 
 def clean(df: pd.DataFrame) -> pd.DataFrame:
-    # fix here
-    pass
+    df['category'] = df['category'].str.strip().str.lower()
+    df = df[df['packaging_score'] >= 0]
+    df = df[df['units_sold'] >= 0]
+    df.loc[df['consumer_rating'] > 5, 'consumer_rating'] = None
+    df = df.drop_duplicates()
+    df = df.dropna(subset=['sales_per_unit'])
+
+    df['return_rate_%'] = df['return_rate_%'].fillna(df['return_rate_%'].median())
+    df['consumer_rating'] = df['consumer_rating'].fillna(df['consumer_rating'].median())
+
+    print("\n--- df after cleaning ---")
+    print(df.describe())
+
+    return df
 
 
 def encode(df: pd.DataFrame) -> pd.DataFrame:
