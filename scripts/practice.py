@@ -97,9 +97,21 @@ def train(df: pd.DataFrame) -> RandomForestRegressor:
     return model
 
 
+def predict(df: pd.DataFrame, model: RandomForestRegressor) -> pd.DataFrame:
+    return model.predict(df)
+
 if __name__ == "__main__":
     df = load_data(FILE_PATH)
     explore(df)
     df = clean(df)
     df = encode(df)
     model = train(df)
+
+    X = df.drop(columns=DROP_COLS)
+    y = df[TARGET_COL]
+
+    preds = predict(X, model)
+    print("\n--- predictions on full dataset ---")
+    print("First 10 predictions:", preds[:10].round(2))
+    print("Actual first 10 values:", y.head(10).values.round(2))
+    print("Overall prediction RMSE:", round(np.sqrt(mean_squared_error(y, preds)), 2))
